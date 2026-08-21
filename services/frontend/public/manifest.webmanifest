@@ -1,0 +1,11 @@
+{
+  "name": "ClimaSense",
+  "short_name": "ClimaSense",
+  "description": "Predicción y alerta climática para Guatemala",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f8fb",
+  "theme_color": "#0b3b5a",
+  "icons": []
+}
+

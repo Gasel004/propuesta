@@ -1,0 +1,27 @@
+// ClimaSense. Alt text: una VPS publica Nginx; los servicios internos y los volúmenes de datos permanecen en la red Docker.
+// Fuente: docker-compose.yml, ops/nginx/default.conf y docs/06-despliegue-vps.md.
+digraph despliegue {
+  graph [rankdir=LR, bgcolor="#F7FAFC", pad="0.25", nodesep="0.35", ranksep="0.65", splines=ortho,
+         fontname="DejaVu Sans", label="ClimaSense · Despliegue objetivo en VPS", labelloc=t, fontsize=22, fontcolor="#0B2545"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10.5, margin="0.15,0.10", color="#6B7C93", fillcolor="#FFFFFF", fontcolor="#0B2545"];
+  edge [fontname="DejaVu Sans", fontsize=8.5, color="#58708D", arrowsize=0.7];
+  internet [label="Usuarios\nHTTPS", fillcolor="#DCEEFF", color="#2E74B5"];
+  subgraph cluster_vps { label="VPS Linux"; color="#2C7A7B"; style="rounded";
+    firewall [label="Firewall\nSSH · 80 · 443", fillcolor="#FFF4D6", color="#B7791F"];
+    subgraph cluster_compose { label="Docker Compose"; color="#80B6B2"; style="rounded,dashed";
+      edgegw [label="edge · Nginx", fillcolor="#E0F2F1", color="#2C7A7B"];
+      app [label="frontend · api · ingestion\nworker · ml", fillcolor="#F0E8FF", color="#805AD5"];
+      db [label="postgres", shape=cylinder, fillcolor="#E6F0FF", color="#2E74B5"];
+      cache [label="redis", shape=cylinder, fillcolor="#FFE8E8", color="#C53030"];
+      models [label="./models\nartefactos ML", shape=folder, fillcolor="#F6EDFF", color="#805AD5"];
+      backups [label="./backups\nvolcado + copia externa", shape=folder, fillcolor="#FFF4D6", color="#B7791F"];
+      edgegw -> app [label="red interna"];
+      app -> db; app -> cache; models -> app [label="solo ML:ro", style=dashed];
+    }
+    firewall -> edgegw;
+  }
+  internet -> firewall;
+  db -> backups [label="make backup", style=dashed];
+  backups -> external [label="recomendado", style=dashed, color="#A0AEC0"];
+  external [label="Almacenamiento\nexterno", fillcolor="#F2F4F7", color="#6B7C93"];
+}

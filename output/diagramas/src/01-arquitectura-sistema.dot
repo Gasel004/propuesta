@@ -1,0 +1,39 @@
+// ClimaSense. Alt text: navegador -> Nginx -> frontend/API; ingestion consulta proveedores; worker coordina ML, PostgreSQL y Redis.
+// Fuente: docker-compose.yml, docs/03-arquitectura.md y servicios implementados.
+digraph arquitectura {
+  graph [rankdir=LR, bgcolor="#F7FAFC", pad="0.25", nodesep="0.35", ranksep="0.65", splines=ortho,
+         fontname="DejaVu Sans", label="ClimaSense · Arquitectura del MVP", labelloc=t, fontsize=22, fontcolor="#0B2545"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.16,0.10", color="#6B7C93", penwidth=1.2, fillcolor="#FFFFFF", fontcolor="#0B2545"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#58708D", arrowsize=0.7];
+
+  subgraph cluster_client { label="Cliente"; color="#A6C8E0"; style="rounded,dashed";
+    browser [label="Navegador\nweb / móvil", fillcolor="#DCEEFF", color="#2E74B5"];
+  }
+  subgraph cluster_vps { label="VPS · Docker Compose"; color="#80B6B2"; style="rounded";
+    edge [color="#2C7A7B"];
+    edgegw [label="edge\nNginx", fillcolor="#E0F2F1", color="#2C7A7B"];
+    frontend [label="frontend\nReact + Leaflet", fillcolor="#E0F2F1", color="#2C7A7B"];
+    api [label="api\nExpress + TypeScript", fillcolor="#E0F2F1", color="#2C7A7B"];
+    ingestion [label="ingestion\nPython", fillcolor="#FFF4D6", color="#B7791F"];
+    worker [label="worker\nPython", fillcolor="#FFF4D6", color="#B7791F"];
+    ml [label="ml\nFastAPI\nLSTM o baseline", fillcolor="#F0E8FF", color="#805AD5"];
+    postgres [label="postgres\nTimescaleDB + PostGIS", shape=cylinder, fillcolor="#E6F0FF", color="#2E74B5"];
+    redis [label="redis\nStreams de alertas", shape=cylinder, fillcolor="#FFE8E8", color="#C53030"];
+    edgegw -> frontend [label="UI"];
+    edgegw -> api [label="/api"];
+    api -> postgres [label="lecturas"];
+    api -> ml [label="predicción puntual"];
+    ingestion -> postgres [label="observaciones"];
+    worker -> postgres [label="predicciones / alertas"];
+    worker -> ml [label="/predict"];
+    worker -> redis [label="no verdes"];
+  }
+  subgraph cluster_sources { label="Fuentes meteorológicas"; color="#D6BCFA"; style="rounded,dashed";
+    om [label="Open-Meteo\nactual", fillcolor="#F6EDFF", color="#805AD5"];
+    archive [label="Open-Meteo\nArchive", fillcolor="#F6EDFF", color="#805AD5"];
+    nasa [label="NASA POWER\nopcional", fillcolor="#F6EDFF", color="#805AD5"];
+    ow [label="OpenWeatherMap\nopcional", fillcolor="#F6EDFF", color="#805AD5"];
+  }
+  browser -> edgegw [label="HTTP"];
+  om -> ingestion; archive -> ingestion; nasa -> ingestion; ow -> ingestion;
+}

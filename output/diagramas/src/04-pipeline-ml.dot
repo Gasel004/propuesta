@@ -1,0 +1,18 @@
+// ClimaSense. Alt text: histórico horario pasa por calidad, STL, escalado y ventanas antes de entrenar LSTM multi-horizonte.
+// Fuente: services/ml-training/science.py, train.py y docs/05-datos-calidad-ml.md.
+digraph pipeline_ml {
+  graph [rankdir=LR, bgcolor="#F7FAFC", pad="0.25", nodesep="0.28", ranksep="0.55", splines=ortho,
+         fontname="DejaVu Sans", label="ClimaSense · Pipeline científico y ML", labelloc=t, fontsize=22, fontcolor="#0B2545"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, margin="0.15,0.10", color="#6B7C93", fillcolor="#FFFFFF", fontcolor="#0B2545"];
+  edge [fontname="DejaVu Sans", fontsize=8.5, color="#58708D", arrowsize=0.7];
+  hist [label="Histórico horario\nOpen-Meteo Archive / CSV", fillcolor="#F6EDFF", color="#805AD5"];
+  clean [label="Calidad y temporal\nUTC · dedupe · reindex 1 h\ninterpolación", fillcolor="#FFF4D6", color="#B7791F"];
+  stl [label="STL robusto\nperiodo 24\nanomalías", fillcolor="#FFF4D6", color="#B7791F"];
+  scale [label="Min-Max\nfit solo entrenamiento", fillcolor="#E0F2F1", color="#2C7A7B"];
+  windows [label="Ventanas\n168 h de entrada\n1/6/12/24/48/72 h", fillcolor="#E0F2F1", color="#2C7A7B"];
+  lstm [label="LSTM multi-horizonte\n128 unidades · dropout 0.2\nAdam · MSE", fillcolor="#F0E8FF", color="#805AD5"];
+  metrics [label="Métricas y artefactos\nMAE · RMSE · R² · MAPE\n.keras · metadata · metrics", fillcolor="#E6F0FF", color="#2E74B5"];
+  serve [label="Servicio ML\nLSTM validado o\nbaseline-persistence", fillcolor="#DCEEFF", color="#2E74B5"];
+  hist -> clean -> stl -> scale -> windows -> lstm -> metrics -> serve;
+  metrics -> serve [label="solo artefactos válidos", style=dashed, color="#C53030"];
+}

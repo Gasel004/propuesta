@@ -1,0 +1,20 @@
+// ClimaSense. Alt text: ciclo de 900 s desde la fuente externa hasta la visualización y el stream de alertas.
+// Fuente: docs/03-arquitectura.md y docs/07-operacion-runbook.md.
+digraph flujo {
+  graph [rankdir=LR, bgcolor="#F7FAFC", pad="0.25", nodesep="0.25", ranksep="0.55", splines=ortho,
+         fontname="DejaVu Sans", label="ClimaSense · Flujo operativo", labelloc=t, fontsize=22, fontcolor="#0B2545"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10.5, margin="0.15,0.10", color="#6B7C93", fillcolor="#FFFFFF", fontcolor="#0B2545"];
+  edge [fontname="DejaVu Sans", fontsize=8.5, color="#58708D", arrowsize=0.7];
+  source [label="1 · Proveedor\nobservación actual", fillcolor="#F6EDFF", color="#805AD5"];
+  normalize [label="2 · Ingestion\nnormaliza payload", fillcolor="#FFF4D6", color="#B7791F"];
+  quality [label="3 · Calidad\nvalid / flagged / rejected", fillcolor="#FFF4D6", color="#B7791F"];
+  store_obs [label="4 · PostgreSQL\nguarda observación + payload", shape=cylinder, fillcolor="#E6F0FF", color="#2E74B5"];
+  select [label="5 · Worker\nselecciona fuente elegible", fillcolor="#FFF4D6", color="#B7791F"];
+  predict [label="6 · ML\nseis horizontes", fillcolor="#F0E8FF", color="#805AD5"];
+  risk [label="7 · IRC\nscore + nivel", fillcolor="#FFE8E8", color="#C53030"];
+  persist [label="8 · Persistencia\npredicciones + alertas", shape=cylinder, fillcolor="#E6F0FF", color="#2E74B5"];
+  outputs [label="9 · Consumo\nAPI · dashboard · Redis", fillcolor="#DCEEFF", color="#2E74B5"];
+  source -> normalize -> quality -> store_obs -> select -> predict -> risk -> persist -> outputs;
+  quality -> store_obs [label="también conserva rechazadas", style=dashed, color="#A0AEC0"];
+  outputs -> source [label="repite cada 900 s", style=dashed, color="#A0AEC0", constraint=false];
+}

@@ -1,0 +1,16 @@
+// ClimaSense. Alt text: las variables climáticas normalizadas y sus pesos producen un score IRC, nivel y alerta deduplicada.
+// Fuente: services/api/src/scientific.ts, services/worker/app/main.py y docs/05-datos-calidad-ml.md.
+digraph irc {
+  graph [rankdir=LR, bgcolor="#F7FAFC", pad="0.25", nodesep="0.30", ranksep="0.55", splines=ortho,
+         fontname="DejaVu Sans", label="ClimaSense · Cálculo del IRC y alertas", labelloc=t, fontsize=22, fontcolor="#0B2545"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, margin="0.15,0.10", color="#6B7C93", fillcolor="#FFFFFF", fontcolor="#0B2545"];
+  edge [fontname="DejaVu Sans", fontsize=8.5, color="#58708D", arrowsize=0.7];
+  vars [label="Pronóstico\nprecipitación · viento\nhumedad · temperatura", fillcolor="#F0E8FF", color="#805AD5"];
+  norm [label="Normalización física\n0–50 · 0–80 · 40–100 · 10–40", fillcolor="#FFF4D6", color="#B7791F"];
+  weights [label="Pesos por zona\n0.40 · 0.25 · 0.20 · 0.15\ncalibrables", fillcolor="#E0F2F1", color="#2C7A7B"];
+  score [label="IRC = Σ peso × señal\nrecorte a 0–1", fillcolor="#DCEEFF", color="#2E74B5"];
+  level [label="Nivel\ngreen · yellow · orange · red", fillcolor="#FFF4D6", color="#B7791F"];
+  dedupe [label="Persistencia\ndedupe_key + vigencia", shape=cylinder, fillcolor="#E6F0FF", color="#2E74B5"];
+  notify [label="Salida\ndashboard + Redis Stream\n(no green)", fillcolor="#FFE8E8", color="#C53030"];
+  vars -> norm -> weights -> score -> level -> dedupe -> notify;
+}

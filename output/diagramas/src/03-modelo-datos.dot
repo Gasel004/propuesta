@@ -1,0 +1,27 @@
+// ClimaSense. Alt text: zonas y estaciones organizan observaciones; predicciones generan alertas; eventos y evaluaciones calibran el IRC.
+// Fuente: db/init/001_schema.sql, db/migrations/003_scientific_quality.sql y docs/11-modelo-datos.md.
+digraph modelo_datos {
+  graph [rankdir=LR, bgcolor="#F7FAFC", pad="0.25", nodesep="0.28", ranksep="0.65", splines=polyline,
+         fontname="DejaVu Sans", label="ClimaSense · Modelo de datos lógico", labelloc=t, fontsize=22, fontcolor="#0B2545"];
+  node [shape=plain, fontname="DejaVu Sans", fontsize=9, fontcolor="#0B2545"];
+  edge [fontname="DejaVu Sans", fontsize=8, color="#58708D", arrowsize=0.65];
+  zones [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#2E74B5"><TR><TD BGCOLOR="#DCEEFF"><B>zones</B></TD></TR><TR><TD ALIGN="LEFT">id · department · center_geom</TD></TR><TR><TD ALIGN="LEFT">boundary_geom · active</TD></TR></TABLE>>];
+  stations [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#2C7A7B"><TR><TD BGCOLOR="#E0F2F1"><B>stations</B></TD></TR><TR><TD ALIGN="LEFT">id · zone_id · source</TD></TR><TR><TD ALIGN="LEFT">latitude · longitude</TD></TR></TABLE>>];
+  observations [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#2E74B5"><TR><TD BGCOLOR="#E6F0FF"><B>observations</B></TD></TR><TR><TD ALIGN="LEFT">time · station_id · 7 variables</TD></TR><TR><TD ALIGN="LEFT">quality_status · flags · eligible</TD></TR></TABLE>>];
+  predictions [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#805AD5"><TR><TD BGCOLOR="#F0E8FF"><B>predictions</B></TD></TR><TR><TD ALIGN="LEFT">issued_at · zone_id · horizon</TD></TR><TR><TD ALIGN="LEFT">forecast variables · model_version</TD></TR></TABLE>>];
+  alerts [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#C53030"><TR><TD BGCOLOR="#FFE8E8"><B>alerts</B></TD></TR><TR><TD ALIGN="LEFT">prediction_id · level · score</TD></TR><TR><TD ALIGN="LEFT">dedupe_key · validity window</TD></TR></TABLE>>];
+  config [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#B7791F"><TR><TD BGCOLOR="#FFF4D6"><B>alert_config</B></TD></TR><TR><TD ALIGN="LEFT">zone_id · weights IRC</TD></TR><TR><TD ALIGN="LEFT">thresholds · calibration metadata</TD></TR></TABLE>>];
+  events [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#805AD5"><TR><TD BGCOLOR="#F6EDFF"><B>risk_events</B></TD></TR><TR><TD ALIGN="LEFT">department · occurred_at</TD></TR><TR><TD ALIGN="LEFT">event_type · severity · confirmed</TD></TR></TABLE>>];
+  evaluations [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#805AD5"><TR><TD BGCOLOR="#F6EDFF"><B>alert_evaluations</B></TD></TR><TR><TD ALIGN="LEFT">alert_id · event_id · matched</TD></TR><TR><TD ALIGN="LEFT">lead_time · evaluated_at</TD></TR></TABLE>>];
+  users [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#6B7C93"><TR><TD BGCOLOR="#F2F4F7"><B>users / subscriptions</B></TD></TR><TR><TD ALIGN="LEFT">bootstrap login · preferencias</TD></TR></TABLE>>];
+  zones -> stations [label="1:N"];
+  stations -> observations [label="1:N"];
+  zones -> predictions [label="1:N"];
+  predictions -> alerts [label="1:1 por horizonte"];
+  zones -> config [label="1:1"];
+  alerts -> evaluations [label="1:N", style=dashed];
+  events -> evaluations [label="1:N", style=dashed];
+  config -> alerts [label="calcula IRC", style=dashed];
+  zones -> events [label="por departamento", style=dashed];
+  users -> alerts [label="suscripción", style=dashed];
+}
